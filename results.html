@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voting Results</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, #0f4c81 0%, #172f5f 100%);
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .results-card {
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.96);
+      color: #10243b;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.18);
+    }
+    .results-card h1 {
+      margin-bottom: 1rem;
+    }
+    .result-summary {
+      margin-top: 20px;
+    }
+    .back-btn {
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="results-card">
+    <h1>Voting Results</h1>
+    
+    <div class="row">
+      <div class="col-md-6 mb-4">
+        <div class="card p-3">
+          <h5 class="card-title">Party Results</h5>
+          <ul id="partyResults" class="list-group list-group-flush"></ul>
+        </div>
+      </div>
+      <div class="col-md-6 mb-4">
+        <div class="card p-3">
+          <h5 class="card-title">Representative Results</h5>
+          <ul id="repResults" class="list-group list-group-flush"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-summary">
+      <h4>Total Votes: <span id="totalVotes">0</span></h4>
+      <div id="resultError" class="mt-3 text-danger"></div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary back-btn" onclick="window.location.href='index.html'">Back to Voting</button>
+      <button class="btn btn-danger back-btn" onclick="resetResultsData()">Reset Results</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'voting_app_data';
+    const VOTER_RECORD_KEY = 'voting_app_voters';
+
+    function getVoteData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return { totalVotes: 0, partyVotes: {}, representativeVotes: {} };
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object'
+          ? {
+              totalVotes: parsed.totalVotes || 0,
+              partyVotes: parsed.partyVotes || {},
+              representativeVotes: parsed.representativeVotes || {}
+            }
+          : { totalVotes: 0, partyVotes: {}, representativeVotes: {} };
+      } catch {
+        return { totalVotes: 0, partyVotes: {}, representativeVotes: {} };
+      }
+    }
+
+    function renderResults() {
+      const data = getVoteData();
+      const partyList = document.getElementById('partyResults');
+      const repList = document.getElementById('repResults');
+      const totalVotes = document.getElementById('totalVotes');
+      const resultError = document.getElementById('resultError');
+
+      if (data.totalVotes === 0) {
+        partyList.innerHTML = '<li class="list-group-item">No party votes yet.</li>';
+        repList.innerHTML = '<li class="list-group-item">No representative votes yet.</li>';
+        totalVotes.textContent = '0';
+        resultError.textContent = '';
+        return;
+      }
+
+      const partyEntries = Object.entries(data.partyVotes).sort((a,b) => b[1]-a[1]);
+      const repEntries = Object.entries(data.representativeVotes).sort((a,b) => b[1]-a[1]);
+
+      partyList.innerHTML = partyEntries.length
+        ? partyEntries.map(([key, value]) => `<li class="list-group-item d-flex justify-content-between align-items-center">${key}<span class="badge bg-primary rounded-pill">${value}</span></li>`).join('')
+        : '<li class="list-group-item">No party votes yet.</li>';
+
+      repList.innerHTML = repEntries.length
+        ? repEntries.map(([key, value]) => `<li class="list-group-item d-flex justify-content-between align-items-center">${key}<span class="badge bg-success rounded-pill">${value}</span></li>`).join('')
+        : '<li class="list-group-item">No representative votes yet.</li>';
+
+      totalVotes.textContent = data.totalVotes;
+      resultError.textContent = '';
+    }
+
+    function resetResultsData() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(VOTER_RECORD_KEY);
+      renderResults();
+      const resultError = document.getElementById('resultError');
+      resultError.textContent = 'Results have been reset.';
+      resultError.classList.remove('text-danger');
+      resultError.classList.add('text-success');
+    }
+
+    renderResults();
+  </script>
+</body>
+</html>

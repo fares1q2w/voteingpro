@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voting App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 60px 24px;
+      background: linear-gradient(135deg, #526fce 0%, #1c2d4b 100%);
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .card {
+      position: relative;
+      border: none;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #111;
+      box-shadow: 0 30px 70px rgba(7, 18, 52, 0.24);
+      overflow: hidden;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: rgba(82, 111, 206, 0.15);
+      pointer-events: none;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      bottom: -40px;
+      left: -40px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: rgba(28, 45, 75, 0.13);
+      pointer-events: none;
+    }
+
+    #voteForm {
+      background: rgba(248, 250, 255, 0.94);
+      border-radius: 28px;
+      padding: 30px;
+      box-shadow: inset 0 0 0 1px rgba(28, 45, 75, 0.05);
+    }
+
+    h3 {
+      font-size: clamp(1.9rem, 2.5vw, 2.2rem);
+      color: #1c2d4b;
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.45rem;
+      color: #1c2d4b;
+      font-weight: 600;
+    }
+
+    .form-select,
+    .form-textarea {
+      border-radius: 16px;
+      border: 1px solid rgba(28, 45, 75, 0.16);
+      padding: 0.95rem 1rem;
+      background: #f8fbff;
+      color: #1c2d4b;
+      box-shadow: inset 0 1px 4px rgba(28, 45, 75, 0.08);
+    }
+
+    .form-textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    #party {
+      color: rgb(98, 47, 218);
+    }
+
+    #representative {
+      color: rgb(155, 218, 83);
+    }
+
+    .btn-success {
+      border-radius: 14px;
+      font-weight: 700;
+      padding: 0.95rem 1rem;
+      box-shadow: 0 14px 26px rgba(82, 111, 206, 0.18);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 30px rgba(82, 111, 206, 0.24);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .lang-toggle {
+      border-radius: 14px;
+      padding: 0.5rem 1rem;
+      border: 1px solid rgba(28, 45, 75, 0.12);
+      background: #f8fafc;
+      color: #1c2d4b;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+
+    .lang-toggle:hover {
+      transform: translateY(-1px);
+      background: #eef2ff;
+      box-shadow: 0 10px 18px rgba(28, 45, 75, 0.1);
+    }
+
+    .logout-btn {
+      border-radius: 14px;
+      padding: 0.7rem 1rem;
+      border: 1px solid rgba(28, 45, 75, 0.12);
+      background: #f8fafc;
+      color: #1c2d4b;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-1px);
+      background: #eef2ff;
+      box-shadow: 0 10px 18px rgba(28, 45, 75, 0.1);
+    }
+
+    .fixed-logout-btn {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 999;
+    }
+
+    h2 {
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+      color: #1c2d4b;
+    }
+
+    #resultBox {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.97);
+      color: #111;
+      display: none;
+      border: 1px solid rgba(28, 45, 75, 0.12);
+      box-shadow: 0 10px 26px rgba(7, 18, 52, 0.1);
+    }
+
+    #resultBox h5 {
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+      color: #1c2d4b;
+      font-size: 1rem;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 16px;
+      }
+
+      .card {
+        box-shadow: 0 18px 52px rgba(7, 18, 52, 0.18);
+      }
+
+      #voteForm {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body class="d-flex justify-content-center align-items-start">
+  <button type="button" class="logout-btn fixed-logout-btn" onclick="logout()">Logout</button>
+
+  <div class="card shadow-lg p-4" style="width: 450px;">
+    <div class="header-row">
+      <h3 class="text-center mb-0" id="voteTitle">እዚህ ጋር ይምረጡ</h3>
+      <button type="button" class="lang-toggle" onclick="toggleLanguage()">EN/AM</button>
+    </div>
+    <form id="voteForm">
+      <!-- Party Selection -->
+      <div class="mb-3">
+        <label class="form-label" id="partyLabel">የፓርቲን ምረጥ</label>
+        <select id="party" class="form-select" required>
+          <option id="partyPlaceholder" disabled selected>--የፓርቲ ሰንጠረዥ --</option>
+          <option id="partyOption1">Party Alpha</option>
+          <option id="partyOption2">Party Beta</option>
+          <option id="partyOption3">Party Gamma</option>
+        </select>
+      </div>
+
+      <!-- Representative Selection -->
+      <div class="mb-3">
+        <label class="form-label" id="repLabel">ተወካዮችን ይምረጡ</label>
+        <select id="representative" class="form-select" required>
+          <option id="repPlaceholder" disabled selected>--የተወካይ ሰንጠረዥ --</option>
+          <option id="repOption1">አበበ</option>
+          <option id="repOption2">አለሙ</option>
+          <option id="repOption3">አየለ</option>
+        </select>
+
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" id="commentLabel">Comment</label>
+        <textarea id="comment" class="form-textarea form-control" placeholder="Share your comment..." rows="4"></textarea>
+      </div>
+
+      <button id="voteButton" type="submit" class="btn btn-success w-100">የድምፁን ይምረጡ</button>
+      <button id="viewResultsBtn" type="button" class="btn btn-outline-primary w-100 mt-3" onclick="window.location.href='results.html'">View Results</button>
+      <div id="messageBox" class="mt-3"></div>
+      <h2 id="votesLabel">የድምጽ ብዛት <span id="voteCount">0</span></h2>
+    </form>
+
+    <!-- Display Result -->
+    <div id="resultBox">
+      <h5 id="resultTitle">Your Selection:</h5>
+      <p id="selectedValues"></p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'voting_app_data';
+    const USER_KEY = 'current_user_fin';
+    const VOTER_RECORD_KEY = 'voting_app_voters';
+    const voteLanguage = localStorage.getItem('language') || 'am';
+    const voteTexts = {
+      am: {
+        title: 'እዚህ ጋር ይምረጡ',
+        partyLabel: 'የፓርቲን ምረጥ',
+        partyPlaceholder: '--የፓርቲ ሰንጠረዥ --',
+        partyOptions: ['ፓርቲ አልፋ', 'ፓርቲ ቤታ', 'ፓርቲ ጋማ'],
+        repLabel: 'ተወካዮችን ይምረጡ',
+        repPlaceholder: '--የተወካይ ሰንጠረዥ --',
+        repOptions: ['አበበ', 'አለሙ', 'አየለ'],
+        commentLabel: 'አስተያየት',
+        commentPlaceholder: 'እባክዎን አስተያየትዎን ያስገቡ...',
+        voteButton: 'የድምፁን ይምረጡ',
+        votesLabel: 'የድምጽ ብዛት',
+        resultTitle: 'የእርስዎ ምርጫ:',
+        selectionPrefix: 'ፓርቲ: ',
+        selectionMiddle: ' | ተወካይ: ',
+        commentPrefix: ' | አስተያየት: ',
+        alreadyVotedMessage: 'እርስዎ አስቀድሞ ድምጽ አድርገዋል።',
+        logoutText: 'ውጣ'
+      },
+      en: {
+        title: 'Vote Here',
+        partyLabel: 'Select Party',
+        partyPlaceholder: '-- Choose Party --',
+        partyOptions: ['Party Alpha', 'Party Beta', 'Party Gamma'],
+        repLabel: 'Select Representative',
+        repPlaceholder: '-- Choose Representative --',
+        repOptions: ['ABEBE', 'ALEMU', 'AYELE'],
+        commentLabel: 'Comment',
+        commentPlaceholder: 'Share your comment...',
+        voteButton: 'Vote',
+        votesLabel: 'Votes:',
+        resultTitle: 'Your Selection:',
+        selectionPrefix: 'Party: ',
+        selectionMiddle: ' | Representative: ',
+        commentPrefix: ' | Comment: ',
+        alreadyVotedMessage: 'You have already voted.',
+        logoutText: 'Logout'
+      }
+    };
+
+    function getVoteData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return { totalVotes: 0, partyVotes: {}, representativeVotes: {} };
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object'
+          ? {
+              totalVotes: parsed.totalVotes || 0,
+              partyVotes: parsed.partyVotes || {},
+              representativeVotes: parsed.representativeVotes || {}
+            }
+          : { totalVotes: 0, partyVotes: {}, representativeVotes: {} };
+      } catch {
+        return { totalVotes: 0, partyVotes: {}, representativeVotes: {} };
+      }
+    }
+
+    function saveVoteData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getCurrentUserFIN() {
+      return localStorage.getItem(USER_KEY);
+    }
+
+    function getVoterRecord() {
+      const raw = localStorage.getItem(VOTER_RECORD_KEY);
+      if (!raw) {
+        return {};
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function hasUserVoted(fin) {
+      if (!fin) return false;
+      const record = getVoterRecord();
+      return !!record[fin];
+    }
+
+    function markUserVoted(fin) {
+      if (!fin) return;
+      const record = getVoterRecord();
+      record[fin] = true;
+      localStorage.setItem(VOTER_RECORD_KEY, JSON.stringify(record));
+    }
+
+    function disableVoteForm(texts) {
+      document.getElementById('party').disabled = true;
+      document.getElementById('representative').disabled = true;
+      document.getElementById('comment').disabled = true;
+      document.getElementById('voteButton').disabled = true;
+      const messageBox = document.getElementById('messageBox');
+      messageBox.textContent = texts.alreadyVotedMessage;
+      messageBox.style.color = '#155724';
+    }
+
+    function addVote(party, representative) {
+      const data = getVoteData();
+      data.totalVotes = (data.totalVotes || 0) + 1;
+      data.partyVotes[party] = (data.partyVotes[party] || 0) + 1;
+      data.representativeVotes[representative] = (data.representativeVotes[representative] || 0) + 1;
+      saveVoteData(data);
+      return data;
+    }
+
+    function renderVoteCount() {
+      const data = getVoteData();
+      document.getElementById('voteCount').textContent = data.totalVotes;
+    }
+
+    function updateVoteLanguage(lang) {
+      const texts = voteTexts[lang] || voteTexts.am;
+      document.documentElement.lang = lang === 'en' ? 'en' : 'am';
+      document.getElementById('voteTitle').textContent = texts.title;
+      document.getElementById('partyLabel').textContent = texts.partyLabel;
+      document.getElementById('partyPlaceholder').textContent = texts.partyPlaceholder;
+      document.getElementById('partyOption1').textContent = texts.partyOptions[0];
+      document.getElementById('partyOption2').textContent = texts.partyOptions[1];
+      document.getElementById('partyOption3').textContent = texts.partyOptions[2];
+      document.getElementById('repLabel').textContent = texts.repLabel;
+      document.getElementById('repPlaceholder').textContent = texts.repPlaceholder;
+      document.getElementById('repOption1').textContent = texts.repOptions[0];
+      document.getElementById('repOption2').textContent = texts.repOptions[1];
+      document.getElementById('repOption3').textContent = texts.repOptions[2];
+      document.getElementById('commentLabel').textContent = texts.commentLabel;
+      document.getElementById('comment').placeholder = texts.commentPlaceholder;
+      document.getElementById('voteButton').textContent = texts.voteButton;
+      document.getElementById('votesLabel').childNodes[0].textContent = texts.votesLabel + ' ';
+      document.getElementById('resultTitle').textContent = texts.resultTitle;
+      document.querySelector('.logout-btn').textContent = texts.logoutText;
+      localStorage.setItem('language', lang);
+    }
+
+    updateVoteLanguage(voteLanguage);
+    renderVoteCount();
+
+    const currentUser = getCurrentUserFIN();
+    if (!currentUser) {
+      window.location.href = 'log.html';
+    } else if (hasUserVoted(currentUser)) {
+      disableVoteForm(voteTexts[voteLanguage] || voteTexts.am);
+    }
+
+    document.getElementById('voteForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const party = document.getElementById('party').value;
+      const representative = document.getElementById('representative').value;
+      const comment = document.getElementById('comment').value.trim();
+      const texts = voteTexts[localStorage.getItem('language') || 'am'];
+      const messageBox = document.getElementById('messageBox');
+      const loggedUser = getCurrentUserFIN();
+
+      if (!loggedUser) {
+        window.location.href = 'log.html';
+        return;
+      }
+
+      if (hasUserVoted(loggedUser)) {
+        messageBox.textContent = texts.alreadyVotedMessage;
+        messageBox.style.color = '#a94442';
+        return;
+      }
+
+      if (!party || !representative) {
+        messageBox.textContent = 'Please choose both a party and a representative.';
+        messageBox.style.color = '#a94442';
+        return;
+      }
+
+      addVote(party, representative);
+      markUserVoted(loggedUser);
+      renderVoteCount();
+
+      const commentText = comment ? texts.commentPrefix + comment : '';
+      document.getElementById('selectedValues').textContent =
+        texts.selectionPrefix + party + texts.selectionMiddle + representative + commentText;
+      document.getElementById('resultBox').style.display = 'block';
+      messageBox.textContent = 'Your vote was recorded locally in this browser.';
+      messageBox.style.color = '#155724';
+      disableVoteForm(texts);
+      this.reset();
+    });
+
+    function logout() {
+      localStorage.removeItem(USER_KEY);
+      window.location.href = 'welcome.html';
+    }
+
+    function toggleLanguage() {
+      const currentLang = localStorage.getItem('language') || 'am';
+      const newLang = currentLang === 'am' ? 'en' : 'am';
+      updateVoteLanguage(newLang);
+    }
+  </script>
+</body>
+</html>

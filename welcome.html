@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome Page</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(circle at top left, rgba(84, 170, 255, 0.35), transparent 22%),
+                  radial-gradient(circle at bottom right, rgba(14, 165, 233, 0.35), transparent 18%),
+                  linear-gradient(135deg, #0c2340 0%, #1b3969 50%, #243a65 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .welcome-card {
+      background: rgba(255, 255, 255, 0.95);
+      color: #111;
+      border-radius: 24px;
+      padding: 40px 36px;
+      text-align: center;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.18);
+      max-width: 520px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(37, 117, 252, 0.16), transparent 35%),
+                  radial-gradient(circle at bottom left, rgba(17, 150, 203, 0.12), transparent 30%);
+      pointer-events: none;
+    }
+
+    .welcome-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 3vw, 2.8rem);
+      margin: 0;
+      letter-spacing: 0.02em;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.75;
+    }
+
+    .fw-bold {
+      font-weight: 700;
+      color: #10243b;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      width: 100%;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .btn-custom,
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-width: 170px;
+      max-width: 260px;
+      flex: 1;
+      padding: 0.95rem 1.4rem;
+      border: none;
+      border-radius: 14px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(37, 117, 252, 0.16);
+    }
+
+    .btn-custom {
+      background: linear-gradient(135deg, #2575fc 0%, #1283da 100%);
+      color: #fff;
+    }
+
+    .btn-custom:hover,
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 30px rgba(37, 117, 252, 0.22);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #1196cb 0%, #0f6a9c 100%);
+      color: #fff;
+    }
+
+    @media (max-width: 560px) {
+      .welcome-card {
+        padding: 28px 22px;
+      }
+
+      .button-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body class="d-flex justify-content-center align-items-center vh-100">
+
+  <div class="welcome-card">
+    <h1 id="welcomeTitle">🎉👏🎊 እንካን በደህና መጡ</h1>
+    <p id="welcomeDescription" class="mt-3">ይህ ዲጂታል የብሔራዊ ምርጫ ቦርድ መምረጫ ድህረ ገጽ ነው።</p>
+    <p id="welcomeInstruction" class="fw-bold">ለ መምረጥ ይመዝገቡ።</p>
+    <div class="button-row">
+      <a id="registerLink" href="log.html" class="btn btn-custom">ይመዝገቡ</a>
+      <button id="languageToggle" type="button" class="btn">English</button>
+    </div>
+  </div>
+
+  <script>
+    const welcomeTexts = {
+      am: {
+        title: '🎉👏🎊 እንካን በደህና መጡ',
+        description: 'ይህ ዲጂታል የብሔራዊ ምርጫ ቦርድ መምረጫ ድህረ ገጽ ነው።',
+        instruction: 'ለ መምረጥ ይመዝገቡ።',
+        register: 'ይመዝገቡ',
+        toggle: 'English',
+        toggleAria: 'Switch to English'
+      },
+      en: {
+        title: '🎉👏🎊 Welcome',
+        description: 'This is the digital national election board voting page.',
+        instruction: 'Register to vote.',
+        register: 'Register',
+        toggle: 'አማርኛ',
+        toggleAria: 'Switch to Amharic'
+      }
+    };
+
+    let currentLang = localStorage.getItem('language') || 'am';
+
+    const welcomeTitle = document.getElementById('welcomeTitle');
+    const welcomeDescription = document.getElementById('welcomeDescription');
+    const welcomeInstruction = document.getElementById('welcomeInstruction');
+    const registerLink = document.getElementById('registerLink');
+    const languageToggle = document.getElementById('languageToggle');
+
+    function updateWelcomeLanguage(lang) {
+      const texts = welcomeTexts[lang] || welcomeTexts.am;
+      welcomeTitle.textContent = texts.title;
+      welcomeDescription.textContent = texts.description;
+      welcomeInstruction.textContent = texts.instruction;
+      registerLink.textContent = texts.register;
+      languageToggle.textContent = texts.toggle;
+      languageToggle.setAttribute('aria-label', texts.toggleAria);
+      document.documentElement.lang = lang === 'en' ? 'en' : 'am';
+      localStorage.setItem('language', lang);
+      currentLang = lang;
+    }
+
+    languageToggle.addEventListener('click', function() {
+      updateWelcomeLanguage(currentLang === 'am' ? 'en' : 'am');
+    });
+
+    updateWelcomeLanguage(currentLang);
+  </script>
+</body>
+</html>

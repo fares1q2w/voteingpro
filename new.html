@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vote</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body class="bg-gradient">
+
+  <div class="container mt-5">
+    <div class="card shadow-lg p-4 form-card">
+      <h3 class="text-center mb-4">Vote for your countries best</h3>
+      <form id="voteForm">
+        <div class="mb-3">
+          <select id="party" class="form-select mb-3" required>
+            <option value="" disabled selected>select a party</option>
+            <option value="Party A">party A</option>
+            <option value="Party B">party B</option>
+            <option value="Party C">party C</option>
+            <option value="Party D">party D</option>
+            <option value="Party E">party E</option>
+            <option value="Party F">party F</option>
+            <option value="Party G">party G</option>
+          </select>
+          <select id="representative" class="form-select mb-3" required>
+            <option value="" disabled selected>select a representative</option>
+            <option value="Candidate A">Candidate A</option>
+            <option value="Candidate B">Candidate B</option>
+            <option value="Candidate C">Candidate C</option>
+          </select>
+          <textarea id="comment" class="form-control" rows="3" placeholder="Optional comment"></textarea>
+        </div>
+        <button type="submit" class="btn btn-success w-100">Submit Vote</button>
+        <div id="messageBox" class="mt-3"></div>
+      </form>
+    </div>
+  </div>
+<script>
+const STORAGE_KEY = 'voting_app_data';
+
+    function getVoteData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return { totalVotes: 0, partyVotes: {}, representativeVotes: {} };
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object'
+          ? {
+              totalVotes: parsed.totalVotes || 0,
+              partyVotes: parsed.partyVotes || {},
+              representativeVotes: parsed.representativeVotes || {}
+            }
+          : { totalVotes: 0, partyVotes: {}, representativeVotes: {} };
+      } catch {
+        return { totalVotes: 0, partyVotes: {}, representativeVotes: {} };
+      }
+    }
+
+    function saveVoteData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function addVote(party, representative) {
+      const data = getVoteData();
+      data.totalVotes = (data.totalVotes || 0) + 1;
+      data.partyVotes[party] = (data.partyVotes[party] || 0) + 1;
+      data.representativeVotes[representative] = (data.representativeVotes[representative] || 0) + 1;
+      saveVoteData(data);
+      return data;
+    }
+
+    document.getElementById('voteForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const party = document.getElementById('party').value;
+      const representative = document.getElementById('representative').value;
+      const comment = document.getElementById('comment').value.trim();
+      const messageBox = document.getElementById('messageBox');
+
+      if (!party || !representative) {
+        messageBox.textContent = 'Please choose a party and a representative.';
+        messageBox.style.color = '#a94442';
+        return;
+      }
+
+      addVote(party, representative);
+      messageBox.textContent = 'Vote stored locally in this browser.';
+      messageBox.style.color = '#155724';
+      this.reset();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+body{
+      background: linear-gradient(135deg, #526fce, #1c2d4b);
+}
+
+body.bg-gradient {
+  
+  font-family: 'Segoe UI', sans-serif;
+   background: linear-gradient(135deg, #526fce, #1c2d4b);
+    border-radius: 2.5em;
+}
+
+.form-card {
+  border-radius: 12px;
+  background: #fff;
+}
+
+.btn-primary {
+  background-color: #2575fc;
+  border: none;
+  transition: 0.3s;
+}
+
+.btn-primary:hover {
+  background-color: #6a11cb;
+}
+
+.btn-success {
+  background-color: #28a745;
+  border: none;
+  transition: 0.3s;
+}
+
+.btn-success:hover {
+  background-color: #218838;
+}
